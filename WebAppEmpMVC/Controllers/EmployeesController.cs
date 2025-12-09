@@ -14,12 +14,6 @@ namespace WebAppEmpMVC.Controllers
             _httpClient = httpClient;
         }
 
-        //public async Task<ActionResult> Index(int pageNumber=1,int pageSize=10)
-        //{
-        //    var employees = await _httpClient.GetAsAsync<PaginatedResponseDto<EmployeeViewModel>>(ApiConstants.GetAllPaged(pageNumber,pageSize));
-
-        //    return View(employees);
-        //}
 
         public IActionResult Index()
         {
@@ -68,30 +62,6 @@ namespace WebAppEmpMVC.Controllers
 
             return PartialView("_EmployeeDetailsPartial", data);
         }
-
-
-        //[HttpGet]
-        //public IActionResult Create()
-        //{
-        //    return View();  
-        //}
-
-        //[HttpPost]
-        //public async Task<IActionResult> Create(CreateEmpViewModel model)
-        //{
-        //    if (!ModelState.IsValid)
-        //        return View(model);
-
-        //    var response = await _httpClient.PostAsAsync(ApiConstants.CreateEmployee, model);
-
-        //    if (response.IsSuccessStatusCode)
-        //    {
-        //        return RedirectToAction("Index");
-        //    }
-
-        //    ModelState.AddModelError("", "Failed to create employee.");
-        //    return View(model);
-        //}
 
         [HttpPost]
         public async Task<IActionResult> CreateUser(UserEntryViewModel model)
