@@ -80,11 +80,9 @@ namespace WebAppEmpMVC.HttpClients
             return response.IsSuccessStatusCode;
         }
 
-
-
         private void AddToken()
         {
-            var token = _contextAccessor.HttpContext?.Session.GetString("token"); //JWTTOKEN
+            var token = _contextAccessor.HttpContext?.Session.GetString("token"); 
 
             if (!string.IsNullOrEmpty(token))
             {

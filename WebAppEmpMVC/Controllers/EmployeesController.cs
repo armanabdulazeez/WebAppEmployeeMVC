@@ -125,6 +125,5 @@ namespace WebAppEmpMVC.Controllers
 
             return BadRequest("Delete failed");
         }
-
     }
 }
