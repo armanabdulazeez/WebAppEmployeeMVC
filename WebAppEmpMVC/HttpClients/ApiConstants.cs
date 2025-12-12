@@ -15,5 +15,6 @@
         public const string CreateEmployee = "/api/Employees/CreateEmployee";
         public const string RegisterUser = "/api/Users/register";
         public const string DeleteEmployee = "/api/Employees/DeleteEmployee";
+        public const string UpdateEmployee = "/api/Employees/UpsertEmployee";
     }
 }

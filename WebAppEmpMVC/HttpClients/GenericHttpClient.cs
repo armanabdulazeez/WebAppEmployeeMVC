@@ -5,20 +5,30 @@ namespace WebAppEmpMVC.HttpClients
     public class GenericHttpClient : IGenericHttpClient
     {
         public readonly HttpClient _client;
+        private readonly IConfiguration _configuration;
         private readonly IHttpContextAccessor _contextAccessor;
 
         public GenericHttpClient(HttpClient client, IConfiguration configuration, IHttpContextAccessor contextAccessor)
         {
             _client = client;
+            _configuration = configuration;
             _contextAccessor = contextAccessor;
 
-            _client.BaseAddress = new Uri(configuration["ApiClientConfiguration:EmployeeApiUrl"]);
-            _client.Timeout = TimeSpan.FromMinutes(5);
-            
+            _client.Timeout = TimeSpan.FromMinutes(5); 
         }
 
-        public async Task<TResponse> GetAsAsync<TResponse>(string address)
+        private void SetBaseUrl(bool isAddressApi)
         {
+            if (isAddressApi)
+                _client.BaseAddress = new Uri(_configuration["ApiClientConfiguration:AddressApiUrl"]);
+            else
+                _client.BaseAddress = new Uri(_configuration["ApiClientConfiguration:EmployeeApiUrl"]);
+        }
+
+
+        public async Task<TResponse> GetAsAsync<TResponse>(string address,bool isAddressApi=false)
+        {
+            SetBaseUrl(isAddressApi);
             AddToken();
             HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, address);
             HttpResponseMessage response = await _client.SendAsync(request);
@@ -33,8 +43,9 @@ namespace WebAppEmpMVC.HttpClients
             return JsonConvert.DeserializeObject<TResponse>(errorResult);
         }
 
-        public async Task<TResponse> PostAsAsync<TResponse>(string Address, dynamic dynamicRequest)
+        public async Task<TResponse> PostAsAsync<TResponse>(string Address, dynamic dynamicRequest, bool isAddressApi = false)
         {
+            SetBaseUrl(isAddressApi);
             AddToken();
             var request = new HttpRequestMessage(HttpMethod.Post, Address);
             request.Headers.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
@@ -53,26 +64,24 @@ namespace WebAppEmpMVC.HttpClients
             return JsonConvert.DeserializeObject<TResponse>(errorResult);
         }
 
-        public async Task<TResponse> PutAsAsync<TResponse>(string Address, dynamic dynamicRequest, TResponse isUpdated)
+        public async Task<bool> PutAsAsync<TResponse>(string Address, dynamic dynamicRequest, TResponse isUpdated, bool isAddressApi = false)
         {
+            SetBaseUrl(isAddressApi);
             AddToken();
             var request = new HttpRequestMessage(HttpMethod.Put, Address);
             request.Headers.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
             request.Headers.AcceptEncoding.Add(new System.Net.Http.Headers.StringWithQualityHeaderValue("gzip"));
             request.Content = new StringContent(JsonConvert.SerializeObject(dynamicRequest));
             request.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
-
+            
             var response = await _client.SendAsync(request);
-            if (response.IsSuccessStatusCode)
-            {
-                var result = await response.Content.ReadAsStringAsync();
-                isUpdated = JsonConvert.DeserializeObject<TResponse>(result);
-            }
-            return isUpdated;
+
+            return response.IsSuccessStatusCode;
         }
 
-        public async Task<bool> DeleteAsAsync(string address)
+        public async Task<bool> DeleteAsAsync(string address, bool isAddressApi = false)
         {
+            SetBaseUrl(isAddressApi);
             AddToken();
 
             var response = await _client.DeleteAsync(address);

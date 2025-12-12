@@ -1,17 +1,66 @@
-﻿@model WebAppEmpMVC.Models.ViewModels.EmployeeViewModel
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@removeTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model WebAppEmpMVC.Models.ViewModels.EmployeeViewModel
 
 <div>
-    <p><strong>Full Name:</strong> @Model.FullName</p>
-    <p><strong>Department:</strong> @Model.Department</p>
-    <p><strong>Designation:</strong> @Model.Designation</p>
-    <p><strong>Salary:</strong> @Model.Salary</p>
-    <p><strong>Join Date:</strong> @Model.JoinDate.ToString("yyyy-MM-dd")</p>
-    <p><strong>Username:</strong> @Model.Username</p>
-    <p><strong>Role:</strong> @Model.Role</p>
-
-    <h5 class="mt-3">Addresses</h5>
+    <h5>Employee Details</h5>
     <hr />
+    <form id="employeeEditForm">
+        <input type="hidden" id="eEmployeeId" value="@Model.EmployeeId" />
+        <input type="hidden" id="eUserId" value="@Model.UserId" />
 
+        <div class="mb-2">
+            <label class="fw-bold">Full Name</label>
+            <input type="text" id="eFullName" class="form-control" value="@Model.FullName" />
+        </div>
+
+       <div class="mb-2">
+            <label class="fw-bold">Department</label>
+            <select id="eDepartment" class="form-control mb-2" required asp-for="">
+                <option value="">Select Department</option>
+                @foreach (var dept in new[] { "HR", "IT", "Finance" })
+                {
+                    <option value="@dept" @(Model.Department == dept ? "selected" : "")>@dept</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-2">
+            <label class="fw-bold">Designation</label>
+            <select id="eDesignation" class="form-control mb-2" required asp-for="">
+                <option value="">Select Designation</option>
+                @foreach (var desig in new[] { "Manager", "Developer", "Analyst" })
+                {
+                    <option value="@desig" @(Model.Designation == desig ? "selected" : "")>@desig</option>
+                }
+            </select>
+
+        </div>
+
+
+        <div class="mb-2">
+            <label class="fw-bold">Salary</label>
+            <input type="number" id="eSalary" class="form-control" value="@Model.Salary" />
+        </div>
+
+        <div class="mb-2">
+            <label class="fw-bold">Join Date</label>
+            <input type="date" id="eJoinDate" class="form-control" value="@Model.JoinDate.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="mb-2">
+            <input type="text" class="form-control" value="@Model.Username" hidden />
+        </div>
+
+        <div class="mb-3">
+            <input type="text" class="form-control" value="@Model.Role" hidden />
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="saveEmployee(@Model.EmployeeId)">Save Employee</button>
+    </form>
+
+    <h5 class="mt-4">Addresses</h5>
+    <hr />
     @if (Model?.Addresses != null && Model.Addresses.Any())
     {
         foreach (var a in Model.Addresses)
@@ -29,5 +78,5 @@
     {
         <p class="text-muted">No addresses found for this employee.</p>
     }
-
 </div>
+

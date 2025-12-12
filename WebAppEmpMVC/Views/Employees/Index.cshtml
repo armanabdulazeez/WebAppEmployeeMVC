@@ -20,6 +20,7 @@
                 <td>Join Date</td>
                 <td>Username</td>
                 <td>Role</td>
+                <td style="display:none;">UserId</td>
                 <td>Actions</td>
             </tr>
         </thead>
@@ -141,9 +142,9 @@
                     },
                     { data: "user.username" },
                     { data: "user.role" },
-
+                    { data: "user.userId", visible: false },
                     {
-                        data: "employeeId",
+                        data: "user.userId",
                         orderable: false,
                         searchable: false,
                         render: function (id) {
@@ -157,12 +158,13 @@
 
         });
 
-        function loadEmployeeDetails(id) {
-            $.get("/Employees/DetailsPartial/" + id, function (html) {
+        function loadEmployeeDetails(userId) {
+            $.get("/Employees/DetailsPartial?userId=" + userId, function (html) {
                 $("#detailsModalBody").html(html);
                 $("#detailsModal").modal("show");
             });
         }
+
 
         function validateConfirmPassword() {
             const password = $("#uPassword").val();
@@ -265,6 +267,32 @@
                 alert("Failed to delete employee.");
             });
     }
+
+        function saveEmployee(empId) {
+                        const payload = {
+                        EmployeeId: parseInt($("#eEmployeeId").val()),
+                        FullName: $("#eFullName").val(),
+                        Department: $("#eDepartment").val(),
+                        Designation: $("#eDesignation").val(),
+                        Salary: parseFloat($("#eSalary").val()),
+                        JoinDate: $("#eJoinDate").val(),
+                        UserId: parseInt($("#eUserId").val())
+                    };
+
+
+                $.ajax({
+                    url: `/Employees/UpdateEmployee/${empId}`,
+                    type: "PUT",
+                    contentType: "application/json",
+                    data: JSON.stringify(payload),
+                    success: function() {
+                        alert("Employee updated successfully!");
+                    },
+                    error: function() {
+                        alert("Failed to update employee.");
+                    }
+                });
+            }
 
     </script>
 

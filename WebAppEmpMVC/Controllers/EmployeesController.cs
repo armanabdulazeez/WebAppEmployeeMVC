@@ -51,10 +51,10 @@ namespace WebAppEmpMVC.Controllers
             return View(viewModel);
         }
 
-        public async Task<IActionResult> DetailsPartial(int id)
+        public async Task<IActionResult> DetailsPartial(int userid)
         {
             var data = await _httpClient.GetAsAsync<EmployeeViewModel>(
-                ApiConstants.GetEmployeeDetails + "/" + id
+                ApiConstants.GetEmployeeDetails + "/" + userid
             );
 
             if (data == null)
@@ -95,5 +95,33 @@ namespace WebAppEmpMVC.Controllers
 
             return BadRequest("Delete failed");
         }
+
+        [HttpPut]
+        public async Task<IActionResult> UpdateEmployee(int id, [FromBody] EmployeeViewModel model)
+        {
+
+            var payload = new
+            {
+                EmployeeId = model.EmployeeId,
+                FullName = model.FullName,
+                Department = model.Department,
+                Designation = model.Designation,
+                Salary = model.Salary,
+                JoinDate = model.JoinDate,
+                UserId= model.UserId
+            };
+
+            bool isUpdated = await _httpClient.PutAsAsync<bool>(
+                $"{ApiConstants.UpdateEmployee}/{model.EmployeeId}",
+                payload,
+                false 
+            );
+
+            if (isUpdated)
+                return Json(new { success = true });
+            else
+                return NotFound(new { success = false, message = "Employee not found or update failed." });
+        }
+
     }
 }
